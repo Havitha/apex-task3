@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Feature Interactive Web App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, orange,black);
+      color: #333;
+      text-align: center;
+    }
+
+    header {
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      color: pink;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    section {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* ===== CAROUSEL ===== */
+    .carousel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .carousel img {
+      width: 100%;
+      display: none;
+    }
+    .carousel img.active {
+      display: block;
+    }
+    .controls {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+    }
+    .controls button {
+      background: rgba(0,0,0,0.6);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    /* ===== API SECTIONS ===== */
+    button {
+      background:blue;
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #219150;
+    }
+
+    input {
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid black;
+      width: 80%;
+      font-size: 14px;
+    }
+
+    /* ===== QUIZ ===== */
+    .quiz-question {
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .quiz-options button {
+      display: block;
+      margin: 8px auto;
+      width: 90%;
+      background: #3498db;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width: 768px) {
+      header { font-size: 20px; }
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    🌟 Multi-Feature Interactive Web App 🌟
+  </header>
+
+  <div class="container">
+    <!-- IMAGE CAROUSEL -->
+    <section>
+      <h2>🎠 Image Carousel</h2>
+      <div class="carousel">
+        <img src="https://picsum.photos/id/1015/600/300" class="active">
+        <img src="https://picsum.photos/id/1025/600/300">
+        <img src="https://picsum.photos/id/1041/600/300">
+        <div class="controls">
+          <button onclick="prevSlide()">⟨ Prev</button>
+          <button onclick="nextSlide()">Next ⟩</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOKE API -->
+    <section>
+      <h2>😂 Random Jokes</h2>
+      <p id="joke">Click the button to get a joke!</p>
+      <button onclick="getJoke()">Get Joke</button>
+    </section>
+
+    <!-- WEATHER API -->
+    <section>
+  <h2>☁ Weather Info</h2>
+  <input type="text" id="city" placeholder="Enter city name">
+  <button onclick="getWeather()">Get Weather</button>
+  <p id="weather"></p>
+</section>
+
+    <!-- QUIZ -->
+    <section>
+      <h2>🧠 Mini Quiz</h2>
+      <div id="quiz">
+        <p class="quiz-question">What is the capital of France?</p>
+        <div class="quiz-options">
+          <button onclick="checkAnswer(this, 'wrong')">Berlin</button>
+          <button onclick="checkAnswer(this, 'wrong')">Madrid</button>
+          <button onclick="checkAnswer(this, 'correct')">Paris</button>
+        </div>
+      </div>
+      <p id="quizResult"></p>
+    </section>
+  </div>
+
+  <script>
+    // ===== CAROUSEL =====
+    let slides = document.querySelectorAll(".carousel img");
+    let index = 0;
+    function showSlide(i) {
+      slides.forEach(slide => slide.classList.remove("active"));
+      slides[i].classList.add("active");
+    }
+    function nextSlide() {
+      index = (index + 1) % slides.length;
+      showSlide(index);
+    }
+    function prevSlide() {
+      index = (index - 1 + slides.length) % slides.length;
+      showSlide(index);
+    }
+    setInterval(nextSlide, 4000);
+
+    // ===== JOKE API =====
+    async function getJoke() {
+      const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+      const data = await res.json();
+      document.getElementById("joke").textContent = data.setup + " 😂 " + data.punchline;
+    }
+
+    // ===== WEATHER API ====
+// A simple map of a few cities to lat/lon; for demo
+  const cityToCoords = {
+    "Hyderabad": { lat: 17.3850, lon: 78.4867 },
+    "Delhi": { lat: 28.7041, lon: 77.1025 },
+    "Mumbai": { lat: 19.0760, lon: 72.8777 },
+    // add more as needed
+  };
+
+  async function getWeather() {
+    const city = document.getElementById("city").value.trim();
+    if (!city || !(city in cityToCoords)) {
+      document.getElementById("weather").textContent = "⚠ Unknown city or not in map.";
+      return;
+    }
+    const { lat, lon } = cityToCoords[city];
+    const url = https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      // current_weather contains keys: temperature, windspeed, etc.
+      const cw = data.current_weather;
+      document.getElementById("weather").textContent =
+        🌡 ${cw.temperature}°C, wind: ${cw.windspeed} m/s in ${city};
+    } catch (err) {
+      document.getElementById("weather").textContent = "❌ Error fetching weather.";
+      console.error("Weather fetch error:", err);
+    }
+  }
+
+    // ===== QUIZ =====
+    function checkAnswer(btn, status) {
+      if (status === "correct") {
+        document.getElementById("quizResult").textContent = "✅ Correct! Paris is the capital of France.";
+        btn.style.background = "green";
+      } else {
+        document.getElementById("quizResult").textContent = "❌ Wrong! Try again.";
+        btn.style.background = "red";
+      }
+    }
+  </script>
+</body>
+</html>
+
